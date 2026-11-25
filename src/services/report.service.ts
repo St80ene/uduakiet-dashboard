@@ -50,7 +50,7 @@ export interface DashboardReportResponse {
  * Reports service
  */
 export const reportsService = {
-  getDashboardMetrics: async () => {
+  getReportsDashboardMetrics: async () => {
     const response = await apiClient.get(`${REPORTS_RESOURCE}/dashboard`);
 
     return response.data.data;
@@ -112,7 +112,7 @@ export const reportsService = {
 };
 
 export const {
-  getDashboardMetrics,
+  getReportsDashboardMetrics,
   getInventoryOverview,
   getStockAttentionReport,
   getStockMovementReport,

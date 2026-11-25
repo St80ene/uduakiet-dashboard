@@ -74,7 +74,7 @@ export default function ProductDetailsPage() {
   const product = data;
 
   const updateProductMutation = useMutation({
-    mutationFn: async (updatedProduct: FormData) => {
+    mutationFn: async (updatedProduct: Partial<IProduct>) => {
       setIsSubmitting(true);
       try {
         return await productService.updateProduct(productId!, updatedProduct);
@@ -105,7 +105,9 @@ export default function ProductDetailsPage() {
           limit: auditLimit,
         });
 
-        setProductLedger(ledger);
+        console.log('ledger => ', ledger);
+
+        setProductLedger(ledger?.auditLogs);
       } catch (error) {
         console.error('Failed to fetch product audit logs:', error);
       }

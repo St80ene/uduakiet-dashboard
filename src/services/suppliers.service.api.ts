@@ -1,7 +1,10 @@
-import type { IApiResponse, IBasePaginationParams } from '@/interfaces';
+import type {
+  IApiResponse,
+  IBasePaginationParams,
+  IPaginationMeta,
+} from '@/interfaces';
 
 import apiClient from './api';
-import type { SuppliersResponse } from '@/types';
 import type { ISupplier } from '@/interfaces/supplier';
 
 const SUPPLIERS_RESOURCE = '/suppliers';
@@ -18,10 +21,13 @@ export interface ICreateSupplierPayload {
 }
 
 export const supplierService = {
-  getAllSuppliers: async (
-    params: IBasePaginationParams = {},
-  ): Promise<SuppliersResponse> => {
-    const response = await apiClient.get(SUPPLIERS_RESOURCE, {
+  getAllSuppliers: async (params: IBasePaginationParams = {}) => {
+    const response = await apiClient.get<
+      IApiResponse<{
+        suppliers: ISupplier[];
+        meta: IPaginationMeta;
+      }>
+    >(SUPPLIERS_RESOURCE, {
       params: {
         page: params.page ?? 1,
         limit: params.limit ?? 10,
@@ -33,49 +39,41 @@ export const supplierService = {
     return response.data.data;
   },
 
-  getSupplierByID: async (
-    supplierId: string,
-  ): Promise<IApiResponse<ISupplier>> => {
+  getSupplierByID: async (supplierId: string) => {
     const response = await apiClient.get<IApiResponse<ISupplier>>(
       `${SUPPLIERS_RESOURCE}/${supplierId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   createSupplier: async (supplierData: ICreateSupplierPayload) => {
-    const response = await apiClient.post<IApiResponse<ISupplier>>(
+    const response = await apiClient.post<IApiResponse<void>>(
       SUPPLIERS_RESOURCE,
       supplierData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   updateSupplier: async ({
     supplierId,
     supplierData,
   }: IUpdateSupplierPayload) => {
-    console.log(
-      'Updating supplier with ID:',
-      supplierId,
-      'Data:',
-      supplierData,
-    ); // Debugging log
-    const response = await apiClient.patch<IApiResponse<ISupplier>>(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${SUPPLIERS_RESOURCE}/${supplierId}`,
       supplierData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   removeSupplier: async (supplierId: string) => {
-    const response = await apiClient.delete<IApiResponse<null>>(
+    const response = await apiClient.delete<IApiResponse<void>>(
       `${SUPPLIERS_RESOURCE}/${supplierId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 };
 

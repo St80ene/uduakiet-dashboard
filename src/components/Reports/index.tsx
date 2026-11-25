@@ -21,7 +21,6 @@ import type { IDataTableColumn } from '@/interfaces/data_table';
 import type { IPaginationMeta } from '@/interfaces';
 import DataTable from '@/common/DataTable';
 
-import { getDashboardMetrics } from '@/services/dashboard.service';
 import {
   getInventoryOverview,
   getStockAttentionReport,
@@ -29,6 +28,7 @@ import {
   getPurchaseOrderOverview,
   getInventoryTrends,
   getProcurementTrends,
+  getReportsDashboardMetrics,
 } from '@/services/report.service';
 
 // -----------------------------------------------------------------------------
@@ -431,7 +431,7 @@ export const ReportsPage: React.FC = () => {
       setLoadingState('dashboard', true);
 
       try {
-        const response = await getDashboardMetrics();
+        const response = await getReportsDashboardMetrics();
         setDashboard(response);
       } catch (error) {
         setError('dashboard', error);
@@ -842,7 +842,7 @@ export const ReportsPage: React.FC = () => {
       </div>
 
       {/* Dashboard Snapshot */}
-      <section className="space-y-4">
+      {/* <section className="space-y-4">
         <SectionHeading
           title="Business Snapshot"
           description="A quick overview of your current inventory and procurement position."
@@ -964,7 +964,7 @@ export const ReportsPage: React.FC = () => {
         ) : (
           <EmptyMessage message="No dashboard data available." />
         )}
-      </section>
+      </section> */}
 
       {/* Inventory Overview */}
       <section className="space-y-4">

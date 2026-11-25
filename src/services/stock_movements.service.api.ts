@@ -1,7 +1,10 @@
-import type { IApiResponse, IBasePaginationParams } from '@/interfaces';
+import type {
+  IApiResponse,
+  IBasePaginationParams,
+  IPaginationMeta,
+} from '@/interfaces';
 import apiClient from './api';
 
-import type { StockMovementsResponse } from '@/types';
 import type {
   IStockMovement,
   StockMovementFormData,
@@ -10,10 +13,13 @@ import type {
 const STOCK_MOVEMENTS_RESOURCE = '/stock-movements';
 
 export const stockMovementService = {
-  getAllStockMovements: async (
-    params: IBasePaginationParams = {},
-  ): Promise<StockMovementsResponse> => {
-    const response = await apiClient.get(STOCK_MOVEMENTS_RESOURCE, {
+  getAllStockMovements: async (params: IBasePaginationParams = {}) => {
+    const response = await apiClient.get<
+      IApiResponse<{
+        stock_movements: IStockMovement[];
+        meta: IPaginationMeta;
+      }>
+    >(STOCK_MOVEMENTS_RESOURCE, {
       params: {
         page: params.page ?? 1,
         limit: params.limit ?? 10,
@@ -25,56 +31,46 @@ export const stockMovementService = {
     return response.data.data;
   },
 
-  getStockMovementByID: async (
-    movementId: string,
-  ): Promise<IApiResponse<IStockMovement>> => {
+  getStockMovementByID: async (movementId: string) => {
     const response = await apiClient.get<IApiResponse<IStockMovement>>(
       `${STOCK_MOVEMENTS_RESOURCE}/${movementId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
-  getMovementsByStock: async (
-    stockId: string,
-  ): Promise<IApiResponse<IStockMovement[]>> => {
+  getMovementsByStock: async (stockId: string) => {
     const response = await apiClient.get<IApiResponse<IStockMovement[]>>(
       `${STOCK_MOVEMENTS_RESOURCE}/stock/${stockId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
-  getMovementsByProduct: async (
-    productId: string,
-  ): Promise<IApiResponse<IStockMovement[]>> => {
+  getMovementsByProduct: async (productId: string) => {
     const response = await apiClient.get<IApiResponse<IStockMovement[]>>(
       `${STOCK_MOVEMENTS_RESOURCE}/product/${productId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
-  createMovement: async (
-    movementData: StockMovementFormData,
-  ): Promise<IApiResponse<IStockMovement>> => {
+  createMovement: async (movementData: StockMovementFormData) => {
     const response = await apiClient.post<IApiResponse<IStockMovement>>(
       `${STOCK_MOVEMENTS_RESOURCE}/movement`,
       movementData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
-  bulkCreateMovements: async (
-    movementData: StockMovementFormData[],
-  ): Promise<IApiResponse<IStockMovement[]>> => {
+  bulkCreateMovements: async (movementData: StockMovementFormData[]) => {
     const response = await apiClient.post<IApiResponse<IStockMovement[]>>(
       `${STOCK_MOVEMENTS_RESOURCE}/movement/bulk`,
       movementData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 };
 

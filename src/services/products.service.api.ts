@@ -1,6 +1,7 @@
-import type { ProductsResponse } from '@/types';
 import apiClient from './api';
-import type { IGetAllProductsParams } from '@/interfaces/products';
+import type { IGetAllProductsParams, IProduct } from '@/interfaces/products';
+import type { IApiResponse, IPaginationMeta } from '@/interfaces';
+import type { IAuditLog } from '@/interfaces/auditlog';
 
 const PRODUCTS_RESOURCE = '/products';
 
@@ -11,9 +12,7 @@ export const productService = {
    *
    * Supports searching, status filtering, sorting, and pagination.
    */
-  getAllProducts: async (
-    params: IGetAllProductsParams = {},
-  ): Promise<ProductsResponse> => {
+  getAllProducts: async (params: IGetAllProductsParams = {}) => {
     const {
       page = 1,
       limit = 10,
@@ -23,7 +22,9 @@ export const productService = {
       order = 'DESC',
     } = params;
 
-    const response = await apiClient.get(PRODUCTS_RESOURCE, {
+    const response = await apiClient.get<
+      IApiResponse<{ products: IProduct[]; meta: IPaginationMeta }>
+    >(PRODUCTS_RESOURCE, {
       params: {
         page,
         limit,
@@ -59,19 +60,21 @@ export const productService = {
     productId: string,
     params: IGetAllProductsParams = {},
   ) => {
-    const response = await apiClient.get(
-      `${PRODUCTS_RESOURCE}/${productId}/audit-logs`,
-      {
-        params: {
-          page: params.page ?? 1,
-          limit: params.limit ?? 10,
-          ...(params.search && { search: params.search }),
-          ...(params.status && { status: params.status }),
-          ...(params.sortBy && { sortBy: params.sortBy }),
-          ...(params.order && { order: params.order }),
-        },
+    const response = await apiClient.get<
+      IApiResponse<{
+        auditLogs: IAuditLog[];
+        meta: IPaginationMeta;
+      }>
+    >(`${PRODUCTS_RESOURCE}/${productId}/audit-logs`, {
+      params: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+        ...(params.search && { search: params.search }),
+        ...(params.status && { status: params.status }),
+        ...(params.sortBy && { sortBy: params.sortBy }),
+        ...(params.order && { order: params.order }),
       },
-    );
+    });
 
     return response.data.data;
   },
@@ -99,12 +102,11 @@ export const productService = {
    * @param productData - Multipart form data containing product details
    * and optional product images.
    */
-  createProduct: async (productData: FormData) => {
-    const response = await apiClient.post(PRODUCTS_RESOURCE, productData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+  createProduct: async (productData: Partial<IProduct>) => {
+    const response = await apiClient.post<IApiResponse<void>>(
+      PRODUCTS_RESOURCE,
+      productData,
+    );
 
     return response.data.data;
   },
@@ -119,15 +121,10 @@ export const productService = {
    * @param productData - Multipart form data containing the fields to update
    * and optional product images.
    */
-  updateProduct: async (productId: string, productData: FormData) => {
-    const response = await apiClient.patch(
+  updateProduct: async (productId: string, productData: Partial<IProduct>) => {
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PRODUCTS_RESOURCE}/${productId}`,
       productData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      },
     );
 
     return response.data.data;
@@ -139,7 +136,7 @@ export const productService = {
    * @param productId - UUID of the product to remove.
    */
   removeProduct: async (productId: string) => {
-    const response = await apiClient.delete(
+    const response = await apiClient.delete<IApiResponse<void>>(
       `${PRODUCTS_RESOURCE}/${productId}`,
     );
 
