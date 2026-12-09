@@ -4,12 +4,12 @@ import type {
   IPaginationMeta,
 } from '@/interfaces';
 import type {
-  ICreatePurchaseOrderFormData,
   IPurchaseOrder,
-  IUpdatePurchaseOrderFormData,
+  PurchaseOrderFormData,
 } from '@/interfaces/purchase_order.interface';
 import apiClient from './api';
 import type { PurchaseOrderStatus } from '@/enum/purchase_order.enum';
+import { getIdempotencyHeaders } from '@/common/utils/idempotency/idempotency';
 
 export const PURCHASE_ORDERS_RESOURCE = '/purchase-orders';
 
@@ -68,11 +68,15 @@ export const purchaseOrderService = {
   },
 
   createPurchaseOrder: async (
-    purchaseOrderData: ICreatePurchaseOrderFormData,
+    purchaseOrderData: PurchaseOrderFormData,
+    idempotencyKey: string,
   ) => {
     const response = await apiClient.post<IApiResponse<null>>(
       PURCHASE_ORDERS_RESOURCE,
       purchaseOrderData,
+      {
+        headers: getIdempotencyHeaders(idempotencyKey),
+      },
     );
 
     return response.data.data;
@@ -80,7 +84,7 @@ export const purchaseOrderService = {
 
   updatePurchaseOrder: async (
     purchaseOrderId: string,
-    purchaseOrderData: IUpdatePurchaseOrderFormData,
+    purchaseOrderData: PurchaseOrderFormData,
   ) => {
     const response = await apiClient.patch<IApiResponse<null>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}`,

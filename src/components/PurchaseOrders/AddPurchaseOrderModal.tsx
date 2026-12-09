@@ -12,17 +12,17 @@ import {
   FileText,
   AlertCircle,
 } from 'lucide-react';
-import type { IProductsWithMeta } from '@/interfaces/products';
+import type { IProduct, IProductsWithMeta } from '@/interfaces/products';
 import type {
   CreatePoItemDto,
-  ICreatePurchaseOrderFormData,
+  PurchaseOrderFormData,
 } from '@/interfaces/purchase_order.interface';
 
 import { getAllProducts } from '@/services/products.service.api';
 
 interface IPurchaseOrderModalProps {
   setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  onSubmit: (data: ICreatePurchaseOrderFormData) => void;
+  onSubmit: (data: PurchaseOrderFormData) => void;
   isSubmitting: boolean;
 }
 
@@ -71,7 +71,7 @@ export default function AddPurchaseOrderModal({
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<ICreatePurchaseOrderFormData>({
+  } = useForm<PurchaseOrderFormData>({
     defaultValues: {
       items: [],
     },
@@ -93,7 +93,7 @@ export default function AddPurchaseOrderModal({
     isLoading: isLoadingProducts,
     isFetching: isFetchingProducts,
     isError: isProductError,
-  } = useQuery<IProductsWithMeta>({
+  } = useQuery<IProductsWithMeta | undefined>({
     queryKey: ['products_list', debouncedSearch, page],
     queryFn: () =>
       getAllProducts({
@@ -112,11 +112,11 @@ export default function AddPurchaseOrderModal({
   );
 
   const availableProducts = products.filter(
-    (product) => !addedProductIds.has(product.id),
+    (product: IProduct) => !addedProductIds.has(product.id),
   );
 
   const selectedProduct = products.find(
-    (product) => product.id === itemDraft.product_id,
+    (product: IProduct) => product.id === itemDraft.product_id,
   );
 
   const quantity = Number(itemDraft.quantity_requested);
@@ -172,7 +172,7 @@ export default function AddPurchaseOrderModal({
     });
   };
 
-  const handleFormSubmit = (data: ICreatePurchaseOrderFormData) => {
+  const handleFormSubmit = (data: PurchaseOrderFormData) => {
     if (!data.items.length) {
       setItemError(
         'Add at least one line item to generate the purchase order.',
@@ -295,7 +295,7 @@ export default function AddPurchaseOrderModal({
                         ? 'Loading inventory...'
                         : '-- Choose product item --'}
                     </option>
-                    {availableProducts.map((product) => (
+                    {availableProducts.map((product: IProduct) => (
                       <option key={product.id} value={product.id}>
                         {product.name} ({product.sku}) —{' '}
                         {product.uom_display_name || 'Units'}

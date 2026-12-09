@@ -1,5 +1,9 @@
 import apiClient from './api';
-import type { IGetAllProductsParams, IProduct } from '@/interfaces/products';
+import type {
+  IGetAllProductsParams,
+  IProduct,
+  IProductsWithMeta,
+} from '@/interfaces/products';
 import type { IApiResponse, IPaginationMeta } from '@/interfaces';
 import type { IAuditLog } from '@/interfaces/auditlog';
 
@@ -22,18 +26,19 @@ export const productService = {
       order = 'DESC',
     } = params;
 
-    const response = await apiClient.get<
-      IApiResponse<{ products: IProduct[]; meta: IPaginationMeta }>
-    >(PRODUCTS_RESOURCE, {
-      params: {
-        page,
-        limit,
-        ...(search && { search }),
-        ...(status && { status }),
-        ...(sortBy && { sortBy }),
-        order,
+    const response = await apiClient.get<IApiResponse<IProductsWithMeta>>(
+      PRODUCTS_RESOURCE,
+      {
+        params: {
+          page,
+          limit,
+          ...(search && { search }),
+          ...(status && { status }),
+          ...(sortBy && { sortBy }),
+          order,
+        },
       },
-    });
+    );
 
     return response.data.data;
   },
