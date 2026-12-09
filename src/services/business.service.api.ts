@@ -26,7 +26,7 @@ export const businessService = {
     businessId: string,
     businessData: Partial<IBusiness>,
   ) => {
-    const response = await apiClient.patch<IApiResponse<null>>(
+    const response = await apiClient.patch<IApiResponse<IBusiness>>(
       `${BUSINESSES_RESOURCE}/${businessId}`,
       businessData,
     );
