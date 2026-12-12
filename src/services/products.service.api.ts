@@ -119,14 +119,14 @@ export const productService = {
   /**
    * Updates an existing product.
    *
-   * Product images must be appended to the FormData using the `images`
+   * Product images must be appended using the `images`
    * field name. The backend accepts up to 5 images.
    *
    * @param productId - UUID of the product to update.
    * @param productData - Multipart form data containing the fields to update
    * and optional product images.
    */
-  updateProduct: async (productId: string, productData: Partial<IProduct>) => {
+  updateProduct: async (productId: string, productData: FormData) => {
     const response = await apiClient.patch<IApiResponse<void>>(
       `${PRODUCTS_RESOURCE}/${productId}`,
       productData,

@@ -22,7 +22,6 @@ import type {
   CategorySortField,
 } from '@/interfaces/category.interface';
 import type { CategoriesResponse } from '@/types';
-import { DeleteConfirmModal } from './modals/DeleteConfirmModal';
 import LoadingScreen from '@/common/Error/LoadingScreen';
 import { ErrorPage } from '@/common/Error/ErrorPage';
 import DataTable from '@/common/DataTable';
@@ -39,9 +38,6 @@ export const CategoriesPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSort, setSelectedSort] = useState<CategorySortField>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [categoryToDelete, setCategoryToDelete] = useState<ICategory | null>(
-    null,
-  );
 
   const debouncedSearch = useDebouncedValue(searchQuery.trim(), 350);
 
@@ -53,7 +49,7 @@ export const CategoriesPage = () => {
 
   // Queries
   const { data, isLoading, isError, error, isPlaceholderData, refetch } =
-    useQuery<CategoriesResponse>({
+    useQuery<CategoriesResponse | undefined>({
       queryKey: [
         'categories',
         {
@@ -96,12 +92,12 @@ export const CategoriesPage = () => {
   });
 
   // Delete Mutation
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => categoryService.removeCategory(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['categories'] });
-    },
-  });
+  // const deleteMutation = useMutation({
+  //   mutationFn: (id: string) => categoryService.removeCategory(id),
+  //   onSuccess: () => {
+  //     queryClient.invalidateQueries({ queryKey: ['categories'] });
+  //   },
+  // });
 
   // Action Handlers
   const handleOpenCreateModal = () => {
@@ -114,11 +110,11 @@ export const CategoriesPage = () => {
     setIsModalOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
-    if (!categoryToDelete) return;
-    await deleteMutation.mutateAsync(categoryToDelete.id);
-    setCategoryToDelete(null);
-  };
+  // const handleConfirmDelete = async () => {
+  //   if (!categoryToDelete) return;
+  //   await deleteMutation.mutateAsync(categoryToDelete.id);
+  //   setCategoryToDelete(null);
+  // };
 
   const handleFormSubmit = async (formData: CategoryFormData) => {
     if (selectedCategory) {
@@ -342,7 +338,7 @@ export const CategoriesPage = () => {
         />
       )}
 
-      {categoryToDelete && (
+      {/* {categoryToDelete && (
         <DeleteConfirmModal
           title="Delete Category"
           itemName={categoryToDelete.name}
@@ -351,7 +347,7 @@ export const CategoriesPage = () => {
           onClose={() => setCategoryToDelete(null)}
           onConfirm={handleConfirmDelete}
         />
-      )}
+      )} */}
     </div>
   );
 };
