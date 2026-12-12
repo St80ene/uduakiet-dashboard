@@ -23,10 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import type { AxiosError } from 'axios';
 
-import {
-  type ICreatePurchaseOrderFormData,
-  type IPurchaseOrder,
-} from '@/interfaces/purchase_order.interface';
+import { type PurchaseOrderFormData } from '@/interfaces/purchase_order.interface';
 
 import type { IDataTableColumn } from '@/interfaces/data_table';
 
@@ -41,6 +38,7 @@ import {
   markPurchaseOrderAsSent,
   cancelPurchaseOrder,
   removeDraftPurchaseOrder,
+  type PurchaseOrderRawRow,
 } from '@/services/purchase_orders.service.api';
 
 import LoadingScreen from '@/common/Error/LoadingScreen';
@@ -58,6 +56,7 @@ import {
 
 import { PurchaseOrderStatus } from '@/enum/purchase_order.enum';
 import { getAllProducts } from '@/services/products.service.api';
+import { registerOperationHandler } from '@/common/utils/idempotency/idempotency';
 
 type WorkflowAction =
   | 'submit'
@@ -69,7 +68,7 @@ type WorkflowAction =
 
 interface WorkflowPayload {
   action: WorkflowAction;
-  order: IPurchaseOrder;
+  order: PurchaseOrderRawRow;
   reason?: string | undefined;
   supplierCancellationConfirmed?: boolean;
 }
@@ -167,7 +166,9 @@ export const PurchaseOrdersPage: React.FC = () => {
 
   const [modal, setModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
-  const [orderToEdit, setOrderToEdit] = useState<IPurchaseOrder | null>(null);
+  const [orderToEdit, setOrderToEdit] = useState<PurchaseOrderRawRow | null>(
+    null,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [page, setPage] = useState(1);
@@ -218,16 +219,20 @@ export const PurchaseOrdersPage: React.FC = () => {
   // Create purchase order
   // ---------------------------------------------------------------------------
 
+  const CREATE_PURCHASE_ORDER = 'CREATE_PURCHASE_ORDER';
+  /**
+   * Register the handler for offline synchronization.
+   */
+  registerOperationHandler(CREATE_PURCHASE_ORDER, createPurchaseOrder);
+
   const createPurchaseOrderMutation = useMutation({
-    mutationFn: async (data: ICreatePurchaseOrderFormData) => {
+    mutationFn: async (data: PurchaseOrderFormData) => {
       setIsSubmitting(true);
-      return createPurchaseOrder(data);
+      return createPurchaseOrder(data, CREATE_PURCHASE_ORDER);
     },
 
-    onSuccess: (response) => {
-      toast.success(
-        response?.message || 'Purchase order created successfully.',
-      );
+    onSuccess: () => {
+      toast.success('Purchase order created successfully.');
 
       queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
       setModal(false);
@@ -283,8 +288,8 @@ export const PurchaseOrdersPage: React.FC = () => {
       }
     },
 
-    onSuccess: (response) => {
-      toast.success(response?.message || 'Purchase order updated.');
+    onSuccess: () => {
+      toast.success('Purchase order updated.');
 
       queryClient.invalidateQueries({ queryKey: ['purchase_orders'] });
       queryClient.invalidateQueries({ queryKey: ['purchase_order'] });
@@ -359,7 +364,7 @@ export const PurchaseOrdersPage: React.FC = () => {
 
   const handleWorkflowAction = (
     action: WorkflowAction,
-    order: IPurchaseOrder,
+    order: PurchaseOrderRawRow,
   ) => {
     switch (action) {
       case 'submit':
@@ -476,7 +481,7 @@ export const PurchaseOrdersPage: React.FC = () => {
     setPage(1);
   };
 
-  const handleOpenEdit = (order: IPurchaseOrder) => {
+  const handleOpenEdit = (order: PurchaseOrderRawRow) => {
     setOrderToEdit(order);
     setEditModal(true);
   };
@@ -485,7 +490,7 @@ export const PurchaseOrdersPage: React.FC = () => {
   // Table columns
   // ---------------------------------------------------------------------------
 
-  const poColumns: IDataTableColumn<IPurchaseOrder>[] = [
+  const poColumns: IDataTableColumn<PurchaseOrderRawRow>[] = [
     {
       key: 'po_number',
       header: 'PO Number',
@@ -715,13 +720,13 @@ export const PurchaseOrdersPage: React.FC = () => {
       )}
 
       {/* Purchase order table */}
-      <DataTable<IPurchaseOrder>
+      <DataTable<PurchaseOrderRawRow>
         records={orders}
         columns={poColumns}
         meta={purchaseOrdersData.meta}
         isLoading={isLoading}
         isPlaceholderData={isPlaceholderData}
-        getRowKey={(record: IPurchaseOrder) => record.id}
+        getRowKey={(record: PurchaseOrderRawRow) => record.id}
         onPageChange={handlePageChange}
         onPageSizeChange={handlePageSizeChange}
         emptyState={{

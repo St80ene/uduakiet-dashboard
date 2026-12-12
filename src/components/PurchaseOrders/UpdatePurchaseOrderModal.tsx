@@ -41,10 +41,6 @@ export const UpdatePurchaseOrderModal: React.FC<
   useEffect(() => {
     function populateForm() {
       if (purchaseOrder && isOpen) {
-        console.log(
-          'Populating form with purchase order items:',
-          purchaseOrder.items,
-        );
         setItems(
           purchaseOrder.items.map((item) => ({
             product_id: item.product_id,

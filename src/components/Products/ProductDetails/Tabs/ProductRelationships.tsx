@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -17,31 +17,12 @@ import {
 
 import type { ISupplier } from '@/interfaces/supplier';
 import type { IProductSource } from '@/interfaces/product_source.interface';
-import type { IPaginationMeta } from '@/interfaces';
 import { getAllSuppliers } from '@/services/suppliers.service.api';
 import {
   createProductSource,
   getProductPurchaseHistory,
   updateProductSource,
 } from '@/services/product_source.service.api';
-
-interface IProductPurchaseHistoryItem {
-  purchase_order_id: string;
-  po_number: string;
-  status: string;
-  supplier_name: string | null;
-  store_name: string | null;
-  quantity_requested: number;
-  quantity_received: number;
-  unit_cost: number;
-  total_cost: number;
-  purchased_at: string;
-}
-
-interface IProductPurchaseHistory {
-  history: IProductPurchaseHistoryItem[];
-  meta: IPaginationMeta;
-}
 
 interface ProductRelationshipsProps {
   productId: string;
@@ -121,9 +102,21 @@ export default function ProductRelationships({
 
   const suppliers = suppliersData?.suppliers ?? [];
 
+  const defaultAuditMeta = useMemo(
+    () => ({
+      currentPage: 1,
+      hasNextPage: false,
+      hasPreviousPage: false,
+      itemsPerPage: 10,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    [],
+  );
+
   // Fetch product purchase history
   const {
-    data: purchaseHistoryResponse,
+    data: purchaseHistory,
     isLoading: isLoadingPurchaseHistory,
     isError: isPurchaseHistoryError,
     error: purchaseHistoryError,
@@ -140,13 +133,8 @@ export default function ProductRelationships({
     placeholderData: (previousData) => previousData,
   });
 
-  // Your API response is expected to be:
-  // { message, data: { history, meta } }
-  const purchaseHistory: IProductPurchaseHistory | undefined =
-    purchaseHistoryResponse?.data;
-
   const history = purchaseHistory?.history ?? [];
-  const meta = purchaseHistory?.meta;
+  const meta = purchaseHistory?.meta || defaultAuditMeta;
 
   // Filter out suppliers already linked to this product
   const linkedSupplierIds = new Set(
@@ -593,7 +581,7 @@ export default function ProductRelationships({
                         </p>
                         <div className="flex items-center gap-1 mt-1 text-[11px] text-slate-400">
                           <CalendarDays className="w-3 h-3" />
-                          {formatDate(purchase.purchased_at)}
+                          {formatDate(purchase.purchased_at.toString())}
                         </div>
                       </td>
 
@@ -652,7 +640,7 @@ export default function ProductRelationships({
                       </p>
                       <div className="flex items-center gap-1 mt-1.5 text-[11px] text-slate-400">
                         <CalendarDays className="w-3 h-3" />
-                        {formatDate(purchase.purchased_at)}
+                        {formatDate(purchase.purchased_at.toString())}
                       </div>
                     </div>
 

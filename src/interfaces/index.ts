@@ -13,7 +13,7 @@ export interface IPaginationMeta {
 }
 
 // Interface wrapper representing the NestJS backend response envelope structure
-export interface IApiResponse<T = Record<string, unknown>> {
+export interface IApiResponse<T> {
   status: boolean;
   message: string;
   data?: T;

@@ -1,15 +1,18 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Megaphone, Plus, Search } from 'lucide-react';
 
 import { useAuth } from '@/services/auth/hooks/useAuth';
 import { UserRole } from '@/enum/role';
-import { UserPermission } from '@/enum/user_permission.enum';
 
-import { NAV_SECTIONS, type NavItem, type NavSection } from './NavItems';
+import { NAV_SECTIONS } from './NavItems';
 import { UduaKietLogo } from '@/common/AppLogo';
 import { NavSections } from './NavSections';
 import { useNotice } from '@/services/auth/context/NoticeContext';
+import {
+  getUserPermissions,
+  hasPermission,
+} from '@/services/auth/utils/permission.utils';
 
 export const SideNav: React.FC = () => {
   const { user } = useAuth();
@@ -24,40 +27,24 @@ export const SideNav: React.FC = () => {
       !notice.acknowledgedUserIds.includes(currentUserId),
   ).length;
 
-  const userPermissions = useMemo(
-    () =>
-      new Set<UserPermission>(
-        user?.role?.rolePermissions?.map(
-          (rolePermission) => rolePermission.permission.name as UserPermission,
-        ) ?? [],
-      ),
-    [user?.role?.rolePermissions],
-  );
+  const userPermissions = useMemo(() => getUserPermissions(user), [user]);
 
-  const hasPermission = useCallback(
-    (permission: UserPermission): boolean => userPermissions.has(permission),
-    [userPermissions],
-  );
+  const visibleSections = useMemo(() => {
+    return NAV_SECTIONS.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (item.alwaysVisible) return true;
 
-  const canAccessNavItem = useCallback(
-    (item: NavItem): boolean => {
-      if (!item.permissions?.length) return true;
+        if (!item.permissions?.length) return false;
 
-      return item.permissionMode === 'any'
-        ? item.permissions.some(hasPermission)
-        : item.permissions.every(hasPermission);
-    },
-    [hasPermission],
-  );
-
-  const visibleSections: NavSection[] = useMemo(
-    () =>
-      NAV_SECTIONS.map((section) => ({
-        ...section,
-        items: section.items.filter(canAccessNavItem),
-      })).filter((section) => section.items.length > 0),
-    [canAccessNavItem],
-  );
+        return hasPermission(
+          userPermissions,
+          item.permissions,
+          item.permissionMode ?? 'all',
+        );
+      }),
+    })).filter((section) => section.items.length > 0);
+  }, [userPermissions]);
 
   // Announcement publishing currently has no dedicated permission.
   const canPublishNotice = currentRole === UserRole.SUPER_ADMIN;

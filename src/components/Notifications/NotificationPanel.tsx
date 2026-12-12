@@ -49,7 +49,7 @@ export const NotificationPanel: React.FC<NotificationPanelProps> = ({
   // Flatten pages array returned by useInfiniteQuery into a single array
   const notifications = useMemo<INotification[]>(() => {
     if (!data?.pages) return [];
-    return data.pages.flatMap((page) => page.notifications ?? []);
+    return data.pages.flatMap((page) => page?.notifications ?? []);
   }, [data]);
 
   // Handle scroll event to trigger fetchNextPage when user reaches bottom

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getAuditLogColumns } from '@/components/AuditLogs/audit_logs_columns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -39,6 +39,18 @@ export default function ProductDetailsPage() {
     setAuditPage(page);
   };
 
+  const defaultAuditMeta = useMemo(
+    () => ({
+      currentPage: 1,
+      hasNextPage: false,
+      hasPreviousPage: false,
+      itemsPerPage: 10,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+    [],
+  );
+
   const auditLogColumns = getAuditLogColumns(setSelectedAuditLog);
 
   const handleAuditPageSizeChange = (limit: number) => {
@@ -55,14 +67,7 @@ export default function ProductDetailsPage() {
     meta: IPaginationMeta;
   }>({
     auditLogs: [],
-    meta: {
-      currentPage: 1,
-      hasNextPage: false,
-      hasPreviousPage: false,
-      itemsPerPage: 10,
-      totalItems: 1,
-      totalPages: 1,
-    },
+    meta: defaultAuditMeta,
   });
 
   const { data, isLoading, isError, error } = useQuery<IProduct>({
@@ -105,14 +110,17 @@ export default function ProductDetailsPage() {
           limit: auditLimit,
         });
 
-        setProductLedger(ledger);
+        setProductLedger({
+          auditLogs: ledger?.auditLogs || [],
+          meta: ledger?.meta || defaultAuditMeta,
+        });
       } catch (error) {
         console.error('Failed to fetch product audit logs:', error);
       }
     }
 
     fetchProductLedger();
-  }, [activeTab, productId, auditPage, auditLimit]);
+  }, [activeTab, productId, auditPage, auditLimit, defaultAuditMeta]);
 
   useEffect(() => {
     if (product?.name) {
