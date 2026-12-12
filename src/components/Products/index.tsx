@@ -62,7 +62,7 @@ export const Products: React.FC = () => {
     isFetching,
     isPlaceholderData,
     refetch,
-  } = useQuery<ProductsResponse>({
+  } = useQuery<ProductsResponse | undefined>({
     queryKey: ['products', { page, limit, search: debouncedSearch }],
     queryFn: () =>
       productService.getAllProducts({

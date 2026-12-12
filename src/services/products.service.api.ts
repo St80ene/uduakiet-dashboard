@@ -1,7 +1,6 @@
 import apiClient from './api';
 import type {
   IGetAllProductsParams,
-  IProduct,
   IProductsWithMeta,
 } from '@/interfaces/products';
 import type { IApiResponse, IPaginationMeta } from '@/interfaces';
@@ -107,7 +106,7 @@ export const productService = {
    * @param productData - Multipart form data containing product details
    * and optional product images.
    */
-  createProduct: async (productData: Partial<IProduct>) => {
+  createProduct: async (productData: FormData) => {
     const response = await apiClient.post<IApiResponse<void>>(
       PRODUCTS_RESOURCE,
       productData,

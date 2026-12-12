@@ -32,7 +32,7 @@ const StoresPage = () => {
   const debouncedSearch = useDebouncedValue(searchQuery, 500);
 
   const { data, isLoading, isError, error, isPlaceholderData, refetch } =
-    useQuery<StoresResponse>({
+    useQuery<StoresResponse | undefined>({
       queryKey: [
         'stores',
         {

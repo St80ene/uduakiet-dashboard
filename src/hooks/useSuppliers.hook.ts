@@ -44,11 +44,8 @@ export const useUpdateSupplier = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: updateSupplier,
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: SUPPLIERS_QUERY_KEY });
-      queryClient.invalidateQueries({
-        queryKey: [...SUPPLIERS_QUERY_KEY, data.data?.id],
-      });
     },
   });
 };

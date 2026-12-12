@@ -57,6 +57,7 @@ import {
 import { PurchaseOrderStatus } from '@/enum/purchase_order.enum';
 import { getAllProducts } from '@/services/products.service.api';
 import { registerOperationHandler } from '@/common/utils/idempotency/idempotency';
+import type { OperationHandler } from '@/common/utils/idempotency/idempotency.types';
 
 type WorkflowAction =
   | 'submit'
@@ -220,10 +221,19 @@ export const PurchaseOrdersPage: React.FC = () => {
   // ---------------------------------------------------------------------------
 
   const CREATE_PURCHASE_ORDER = 'CREATE_PURCHASE_ORDER';
+
+  const createPurchaseOrderHandler: OperationHandler = async (
+    payload,
+    idempotencyKey,
+  ) => {
+    const purchaseOrderData = payload as PurchaseOrderFormData;
+
+    return createPurchaseOrder(purchaseOrderData, idempotencyKey);
+  };
   /**
    * Register the handler for offline synchronization.
    */
-  registerOperationHandler(CREATE_PURCHASE_ORDER, createPurchaseOrder);
+  registerOperationHandler(CREATE_PURCHASE_ORDER, createPurchaseOrderHandler);
 
   const createPurchaseOrderMutation = useMutation({
     mutationFn: async (data: PurchaseOrderFormData) => {

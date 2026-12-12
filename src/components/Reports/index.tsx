@@ -2,12 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Package,
-  Boxes,
   AlertTriangle,
   XCircle,
   ClipboardList,
   Truck,
-  CheckCircle2,
   Clock,
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -28,7 +26,7 @@ import {
   getPurchaseOrderOverview,
   getInventoryTrends,
   getProcurementTrends,
-  getReportsDashboardMetrics,
+  // getReportsDashboardMetrics,
 } from '@/services/report.service';
 
 // -----------------------------------------------------------------------------
@@ -43,33 +41,33 @@ interface IApiMeta {
   hasPreviousPage: boolean;
 }
 
-interface IDashboardCard {
-  id: string;
-  title: string;
-  value: number | string | null;
-  severity?: 'success' | 'warning' | 'danger';
-  subtitle?: string;
-  action?: {
-    label: string;
-    url: string;
-  };
-}
+// interface IDashboardCard {
+//   id: string;
+//   title: string;
+//   value: number | string | null;
+//   severity?: 'success' | 'warning' | 'danger';
+//   subtitle?: string;
+//   action?: {
+//     label: string;
+//     url: string;
+//   };
+// }
 
-interface IDashboardSection {
-  title: string;
-  cards: IDashboardCard[];
-}
+// interface IDashboardSection {
+//   title: string;
+//   cards: IDashboardCard[];
+// }
 
-interface IDashboardMetrics {
-  inventory: IDashboardSection;
-  procurement: IDashboardSection;
-  warehouse: IDashboardSection & {
-    stock_by_unit?: {
-      unit: string;
-      quantity: number;
-    }[];
-  };
-}
+// interface IDashboardMetrics {
+//   inventory: IDashboardSection;
+//   procurement: IDashboardSection;
+//   warehouse: IDashboardSection & {
+//     stock_by_unit?: {
+//       unit: string;
+//       quantity: number;
+//     }[];
+//   };
+// }
 
 interface IInventoryProduct {
   product_id: string;
@@ -285,48 +283,48 @@ const SectionHeading = ({
   </div>
 );
 
-const MetricCard = ({
-  title,
-  value,
-  subtitle,
-  icon: Icon,
-  severity = 'default',
-}: {
-  title: string;
-  value: number | string | null;
-  subtitle?: string;
-  icon: React.ElementType;
-  severity?: 'success' | 'warning' | 'danger' | 'default';
-}) => {
-  const iconStyles = {
-    success: 'bg-emerald-50 text-emerald-600',
-    warning: 'bg-amber-50 text-amber-600',
-    danger: 'bg-rose-50 text-rose-600',
-    default: 'bg-sky-50 text-sky-600',
-  };
+// const MetricCard = ({
+//   title,
+//   value,
+//   subtitle,
+//   icon: Icon,
+//   severity = 'default',
+// }: {
+//   title: string;
+//   value: number | string | null;
+//   subtitle?: string;
+//   icon: React.ElementType;
+//   severity?: 'success' | 'warning' | 'danger' | 'default';
+// }) => {
+//   const iconStyles = {
+//     success: 'bg-emerald-50 text-emerald-600',
+//     warning: 'bg-amber-50 text-amber-600',
+//     danger: 'bg-rose-50 text-rose-600',
+//     default: 'bg-sky-50 text-sky-600',
+//   };
 
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-          {title}
-        </p>
+//   return (
+//     <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
+//       <div className="flex items-start justify-between gap-3">
+//         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+//           {title}
+//         </p>
 
-        <div className={`rounded-lg p-2 ${iconStyles[severity]}`}>
-          <Icon size={17} />
-        </div>
-      </div>
+//         <div className={`rounded-lg p-2 ${iconStyles[severity]}`}>
+//           <Icon size={17} />
+//         </div>
+//       </div>
 
-      <p className="mt-3 text-2xl font-bold text-slate-900">
-        {value === null ? '—' : formatNumber(value)}
-      </p>
+//       <p className="mt-3 text-2xl font-bold text-slate-900">
+//         {value === null ? '—' : formatNumber(value)}
+//       </p>
 
-      {subtitle && (
-        <p className="mt-1 text-[11px] text-slate-500">{subtitle}</p>
-      )}
-    </div>
-  );
-};
+//       {subtitle && (
+//         <p className="mt-1 text-[11px] text-slate-500">{subtitle}</p>
+//       )}
+//     </div>
+//   );
+// };
 
 const SummaryCard = ({
   title,
@@ -368,7 +366,7 @@ const SummaryCard = ({
 // -----------------------------------------------------------------------------
 
 export const ReportsPage: React.FC = () => {
-  const [dashboard, setDashboard] = useState<IDashboardMetrics | null>(null);
+  // const [setDashboard] = useState<IDashboardMetrics | null>(null);
 
   const [inventory, setInventory] = useState<IInventoryProduct[]>([]);
   const [inventoryMeta, setInventoryMeta] = useState<IApiMeta>();
@@ -426,22 +424,22 @@ export const ReportsPage: React.FC = () => {
   };
 
   // Dashboard metrics
-  useEffect(() => {
-    const fetchDashboard = async () => {
-      setLoadingState('dashboard', true);
+  // useEffect(() => {
+  //   const fetchDashboard = async () => {
+  //     setLoadingState('dashboard', true);
 
-      try {
-        const response = await getReportsDashboardMetrics();
-        setDashboard(response);
-      } catch (error) {
-        setError('dashboard', error);
-      } finally {
-        setLoadingState('dashboard', false);
-      }
-    };
+  //     try {
+  //       const response = await getReportsDashboardMetrics();
+  //     setDashboard(response);
+  //     } catch (error) {
+  //       setError('dashboard', error);
+  //     } finally {
+  //       setLoadingState('dashboard', false);
+  //     }
+  //   };
 
-    fetchDashboard();
-  }, []);
+  //   fetchDashboard();
+  // }, []);
 
   // Inventory overview
   useEffect(() => {
