@@ -1,15 +1,14 @@
-import type { DashboardSection } from '@/interfaces/dashboard.interface';
+import type {
+  DashboardSection,
+  StockByUnit,
+} from '@/interfaces/dashboard.interface';
 import apiClient from './api';
+import type { IApiResponse } from '@/interfaces';
 
 export const DASHBOARD_RESOURCE = '/dashboard';
 
-interface StockByUnit {
-  unit: string;
-  quantity: number;
-}
-
-type WarehouseDashboardSection = DashboardSection & {
-  stock_by_unit: Promise<StockByUnit[]>;
+export type WarehouseDashboardSection = DashboardSection & {
+  stock_by_unit: StockByUnit[];
 };
 
 export interface DashboardResponse {
@@ -20,7 +19,9 @@ export interface DashboardResponse {
 
 export const dashboardService = {
   getDashboardMetrics: async () => {
-    const response = await apiClient.get(`${DASHBOARD_RESOURCE}`);
+    const response = await apiClient.get<IApiResponse<DashboardResponse>>(
+      `${DASHBOARD_RESOURCE}`,
+    );
 
     return response.data.data;
   },

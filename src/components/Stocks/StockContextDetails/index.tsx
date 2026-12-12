@@ -23,7 +23,7 @@ export const StockDetailPage: FC = () => {
     isLoading,
     isError,
     error,
-  } = useQuery<IStock>({
+  } = useQuery<IStock | undefined>({
     queryKey: ['stock', stockId],
     queryFn: () => getStockByID(stockId!),
     enabled: Boolean(stockId),

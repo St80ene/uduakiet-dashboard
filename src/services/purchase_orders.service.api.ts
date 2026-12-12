@@ -1,11 +1,15 @@
-import type { IApiResponse, IBasePaginationParams } from '@/interfaces';
 import type {
-  ICreatePurchaseOrderFormData,
+  IApiResponse,
+  IBasePaginationParams,
+  IPaginationMeta,
+} from '@/interfaces';
+import type {
   IPurchaseOrder,
-  IUpdatePurchaseOrderFormData,
+  PurchaseOrderFormData,
 } from '@/interfaces/purchase_order.interface';
 import apiClient from './api';
-import type { IPurchaseOrdersResponse } from '@/types';
+import type { PurchaseOrderStatus } from '@/enum/purchase_order.enum';
+import { getIdempotencyHeaders } from '@/common/utils/idempotency/idempotency';
 
 export const PURCHASE_ORDERS_RESOURCE = '/purchase-orders';
 
@@ -26,27 +30,37 @@ interface IReceivePurchaseOrderPayload {
   items: IReceivePurchaseOrderItem[];
 }
 
+export interface PurchaseOrderRawRow {
+  id: string;
+  po_number: string;
+  status: PurchaseOrderStatus;
+  total_estimated_cost: string;
+  created_at: Date;
+  supplier_name: string;
+  items_count: number | string;
+}
+
 export const purchaseOrderService = {
   getAllPurchaseOrders: async (params: IBasePaginationParams = {}) => {
-    const response = await apiClient.get<IApiResponse<IPurchaseOrdersResponse>>(
-      PURCHASE_ORDERS_RESOURCE,
-      {
-        params: {
-          page: params.page ?? 1,
-          limit: params.limit ?? 10,
-          ...(params.search && { search: params.search }),
-          ...(params.order && { order: params.order }),
-        },
+    const response = await apiClient.get<
+      IApiResponse<{
+        purchase_orders: PurchaseOrderRawRow[];
+        meta: IPaginationMeta;
+      }>
+    >(PURCHASE_ORDERS_RESOURCE, {
+      params: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+        ...(params.search && { search: params.search }),
+        ...(params.order && { order: params.order }),
       },
-    );
+    });
 
     return response.data.data;
   },
 
-  getPurchaseOrderByID: async (
-    purchaseOrderId: string,
-  ): Promise<IPurchaseOrder> => {
-    const response = await apiClient.get(
+  getPurchaseOrderByID: async (purchaseOrderId: string) => {
+    const response = await apiClient.get<IApiResponse<IPurchaseOrder>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}`,
     );
 
@@ -54,26 +68,30 @@ export const purchaseOrderService = {
   },
 
   createPurchaseOrder: async (
-    purchaseOrderData: ICreatePurchaseOrderFormData,
+    purchaseOrderData: PurchaseOrderFormData,
+    idempotencyKey: string,
   ) => {
-    const response = await apiClient.post<IApiResponse<IPurchaseOrder>>(
+    const response = await apiClient.post<IApiResponse<null>>(
       PURCHASE_ORDERS_RESOURCE,
       purchaseOrderData,
+      {
+        headers: getIdempotencyHeaders(idempotencyKey),
+      },
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   updatePurchaseOrder: async (
     purchaseOrderId: string,
-    purchaseOrderData: IUpdatePurchaseOrderFormData,
-  ): Promise<IApiResponse<IPurchaseOrder>> => {
-    const response = await apiClient.patch(
+    purchaseOrderData: PurchaseOrderFormData,
+  ) => {
+    const response = await apiClient.patch<IApiResponse<null>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}`,
       purchaseOrderData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // SENT_TO_SUPPLIER -> RECEIVED
@@ -81,47 +99,48 @@ export const purchaseOrderService = {
     purchaseOrderId: string,
     payload: IReceivePurchaseOrderPayload,
   ) => {
-    const response = await apiClient.post(
+    const response = await apiClient.post<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/receive`,
       payload,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // Only DRAFT purchase orders can be removed.
   removeDraftPurchaseOrder: async (purchaseOrderId: string) => {
-    const response = await apiClient.delete(
+    const response = await apiClient.delete<IApiResponse<null>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}`,
     );
 
-    return response.data;
+    return response.data.data;
   },
+
   // DRAFT -> PENDING_APPROVAL
   submitPurchaseOrderForApproval: async (purchaseOrderId: string) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/submit-for-approval`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // PENDING_APPROVAL -> APPROVED
   approvePurchaseOrder: async (purchaseOrderId: string) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/approve`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // APPROVED -> SENT_TO_SUPPLIER
   markPurchaseOrderAsSent: async (purchaseOrderId: string) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/mark-as-sent-to-supplier`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // PENDING_APPROVAL -> DRAFT
@@ -129,12 +148,12 @@ export const purchaseOrderService = {
     purchaseOrderId: string,
     payload: IReasonPayload,
   ) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/reject`,
       payload,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   // DRAFT / PENDING_APPROVAL / APPROVED / SENT_TO_SUPPLIER -> CANCELLED
@@ -142,12 +161,12 @@ export const purchaseOrderService = {
     purchaseOrderId: string,
     payload: ICancelPurchaseOrderPayload,
   ) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PURCHASE_ORDERS_RESOURCE}/${purchaseOrderId}/cancel`,
       payload,
     );
 
-    return response.data;
+    return response.data.data;
   },
 };
 

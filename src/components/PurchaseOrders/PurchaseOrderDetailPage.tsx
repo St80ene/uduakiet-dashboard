@@ -59,10 +59,8 @@ export const PurchaseOrderDetailPage: React.FC = () => {
       }[];
     }) => receivePurchaseOrder(poId as string, payload),
 
-    onSuccess: (response) => {
-      toast.success(
-        response?.message || 'Purchase order received successfully.',
-      );
+    onSuccess: () => {
+      toast.success('Purchase order received successfully.');
 
       setIsConfirmingReceipt(false);
 

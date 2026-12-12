@@ -61,7 +61,7 @@ export const StockMovementsPage: React.FC = () => {
     error,
     isPlaceholderData,
     refetch,
-  } = useQuery<StockMovementsResponse>({
+  } = useQuery<StockMovementsResponse | undefined>({
     queryKey: [
       'stock_movements',
       {

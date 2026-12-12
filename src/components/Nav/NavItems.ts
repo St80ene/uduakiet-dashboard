@@ -10,6 +10,7 @@ import {
   Link as LinkIcon,
   Package,
   Settings,
+  ShoppingBag,
   ShoppingCart,
   Store,
   Tags,
@@ -23,6 +24,7 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   badge?: string | number;
+  alwaysVisible?: boolean;
   permissions?: UserPermission[];
   permissionMode?: 'all' | 'any';
 }
@@ -50,6 +52,24 @@ export const NAV_SECTIONS: NavSection[] = [
       },
     ],
   },
+  {
+    label: 'Sales',
+    items: [
+      {
+        to: '/sales',
+        label: 'Sales',
+        icon: ShoppingBag,
+        permissions: [UserPermission.SALE_READ],
+      },
+      {
+        to: '/customers',
+        label: 'Customers',
+        icon: Users,
+        permissions: [UserPermission.CUSTOMER_READ],
+      },
+    ],
+  },
+
   {
     label: 'Inventory',
     items: [
@@ -139,6 +159,7 @@ export const NAV_SECTIONS: NavSection[] = [
         to: '/settings/profile',
         label: 'Profile',
         icon: UserCircle,
+        alwaysVisible: true,
         // No permission required for personal profile view
       },
     ],

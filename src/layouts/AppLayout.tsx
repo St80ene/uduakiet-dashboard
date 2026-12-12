@@ -10,6 +10,7 @@ import { tokenStorage } from '@/services/auth/utils/token_storage.util';
 import { socket } from '@/services/socket.io';
 import { play_notification_sound } from '@/services/auth/utils/play_notification_sound';
 import { getUnreadCount } from '@/services/notifications.service';
+import { OfflineSyncManager } from '@/common/utils/OfflineSyncManager';
 
 export default function AppLayout() {
   const [isNotificationOpen, setIsNotificationOpen] = useState<boolean>(false);
@@ -28,8 +29,8 @@ export default function AppLayout() {
       if (isMounted) {
         const response = await getUnreadCount();
 
-        if (response.data) {
-          const unread_count = Number(response?.data?.unread_count);
+        if (response?.unread_count) {
+          const unread_count = Number(response?.unread_count);
 
           setUnreadCount(unread_count);
         }
@@ -178,6 +179,7 @@ export default function AppLayout() {
         {/* Main Content Viewport */}
         <main className="flex-1 min-w-0 overflow-y-auto p-2">
           <div className="max-w-10xl mx-auto space-y-6">
+            <OfflineSyncManager />
             <Outlet />
           </div>
         </main>

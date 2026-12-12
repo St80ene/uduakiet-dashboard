@@ -6,7 +6,7 @@ const BUSINESSES_RESOURCE = '/businesses';
 
 export const businessService = {
   getBusinessByID: async (businessId: string) => {
-    const response = await apiClient.get(
+    const response = await apiClient.get<IApiResponse<IBusiness>>(
       `${BUSINESSES_RESOURCE}/${businessId}`,
     );
 
@@ -19,19 +19,19 @@ export const businessService = {
       businessData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   updateBusiness: async (
     businessId: string,
     businessData: Partial<IBusiness>,
   ) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<IBusiness>>(
       `${BUSINESSES_RESOURCE}/${businessId}`,
       businessData,
     );
 
-    return response.data;
+    return response.data.data;
   },
 };
 

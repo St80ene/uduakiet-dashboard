@@ -18,6 +18,7 @@ function ProductLedger({
   handleAuditPageChange: (page: number) => void;
   handleAuditPageSizeChange: (pageSize: number) => void;
 }) {
+  console.log('auditLogs =>', auditLogs);
   return (
     <motion.div
       key="ledger"

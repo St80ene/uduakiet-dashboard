@@ -43,8 +43,8 @@ export function useInfiniteNotifications(is_read?: boolean, limit = 20) {
       }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) =>
-      lastPage.meta.hasNextPage
-        ? (lastPage.meta.nextCursor ?? undefined)
+      lastPage?.meta.hasNextPage
+        ? (lastPage?.meta.nextCursor ?? undefined)
         : undefined,
   });
 }
@@ -54,7 +54,7 @@ export function useUnreadCount(enabled = true) {
     queryKey: notificationKeys.unreadCount(),
     queryFn: async () => {
       const response = await getUnreadCount();
-      return response.data ?? 0;
+      return response?.unread_count ?? 0;
     },
     enabled, // Only runs the query if enabled is true
     retry: 1,

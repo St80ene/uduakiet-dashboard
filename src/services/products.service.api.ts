@@ -1,6 +1,10 @@
-import type { ProductsResponse } from '@/types';
 import apiClient from './api';
-import type { IGetAllProductsParams } from '@/interfaces/products';
+import type {
+  IGetAllProductsParams,
+  IProductsWithMeta,
+} from '@/interfaces/products';
+import type { IApiResponse, IPaginationMeta } from '@/interfaces';
+import type { IAuditLog } from '@/interfaces/auditlog';
 
 const PRODUCTS_RESOURCE = '/products';
 
@@ -11,9 +15,7 @@ export const productService = {
    *
    * Supports searching, status filtering, sorting, and pagination.
    */
-  getAllProducts: async (
-    params: IGetAllProductsParams = {},
-  ): Promise<ProductsResponse> => {
+  getAllProducts: async (params: IGetAllProductsParams = {}) => {
     const {
       page = 1,
       limit = 10,
@@ -23,16 +25,19 @@ export const productService = {
       order = 'DESC',
     } = params;
 
-    const response = await apiClient.get(PRODUCTS_RESOURCE, {
-      params: {
-        page,
-        limit,
-        ...(search && { search }),
-        ...(status && { status }),
-        ...(sortBy && { sortBy }),
-        order,
+    const response = await apiClient.get<IApiResponse<IProductsWithMeta>>(
+      PRODUCTS_RESOURCE,
+      {
+        params: {
+          page,
+          limit,
+          ...(search && { search }),
+          ...(status && { status }),
+          ...(sortBy && { sortBy }),
+          order,
+        },
       },
-    });
+    );
 
     return response.data.data;
   },
@@ -59,19 +64,21 @@ export const productService = {
     productId: string,
     params: IGetAllProductsParams = {},
   ) => {
-    const response = await apiClient.get(
-      `${PRODUCTS_RESOURCE}/${productId}/audit-logs`,
-      {
-        params: {
-          page: params.page ?? 1,
-          limit: params.limit ?? 10,
-          ...(params.search && { search: params.search }),
-          ...(params.status && { status: params.status }),
-          ...(params.sortBy && { sortBy: params.sortBy }),
-          ...(params.order && { order: params.order }),
-        },
+    const response = await apiClient.get<
+      IApiResponse<{
+        auditLogs: IAuditLog[];
+        meta: IPaginationMeta;
+      }>
+    >(`${PRODUCTS_RESOURCE}/${productId}/audit-logs`, {
+      params: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 10,
+        ...(params.search && { search: params.search }),
+        ...(params.status && { status: params.status }),
+        ...(params.sortBy && { sortBy: params.sortBy }),
+        ...(params.order && { order: params.order }),
       },
-    );
+    });
 
     return response.data.data;
   },
@@ -100,11 +107,10 @@ export const productService = {
    * and optional product images.
    */
   createProduct: async (productData: FormData) => {
-    const response = await apiClient.post(PRODUCTS_RESOURCE, productData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
-    });
+    const response = await apiClient.post<IApiResponse<void>>(
+      PRODUCTS_RESOURCE,
+      productData,
+    );
 
     return response.data.data;
   },
@@ -112,7 +118,7 @@ export const productService = {
   /**
    * Updates an existing product.
    *
-   * Product images must be appended to the FormData using the `images`
+   * Product images must be appended using the `images`
    * field name. The backend accepts up to 5 images.
    *
    * @param productId - UUID of the product to update.
@@ -120,14 +126,9 @@ export const productService = {
    * and optional product images.
    */
   updateProduct: async (productId: string, productData: FormData) => {
-    const response = await apiClient.patch(
+    const response = await apiClient.patch<IApiResponse<void>>(
       `${PRODUCTS_RESOURCE}/${productId}`,
       productData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      },
     );
 
     return response.data.data;
@@ -139,7 +140,7 @@ export const productService = {
    * @param productId - UUID of the product to remove.
    */
   removeProduct: async (productId: string) => {
-    const response = await apiClient.delete(
+    const response = await apiClient.delete<IApiResponse<void>>(
       `${PRODUCTS_RESOURCE}/${productId}`,
     );
 

@@ -63,7 +63,7 @@ export const Settings: FC = () => {
 
   const { getBusinessByID, updateBusiness } = businessService;
 
-  const { data } = useQuery<IBusiness>({
+  const { data } = useQuery<IBusiness | undefined>({
     queryKey: ['business'],
     queryFn: () => getBusinessByID(user?.business_id ?? ''),
     placeholderData: (previousData) => previousData,
@@ -121,14 +121,16 @@ export const Settings: FC = () => {
         // const payload = new FormData();
 
         const response = await updateBusiness(user.business_id, diff);
-        setInitialDataState(response.data);
-        setFormData(response.data);
-        setIsSaving(false);
-        setToast({
-          message: 'Business settings updated successfully!',
-          type: 'success',
-        });
-        setTimeout(() => setToast(null), 3500);
+        if (response) {
+          setInitialDataState(response);
+          setFormData(response);
+          setIsSaving(false);
+          setToast({
+            message: 'Business settings updated successfully!',
+            type: 'success',
+          });
+          setTimeout(() => setToast(null), 3500);
+        }
       } else {
         setToast({
           message: 'Failed to save business settings. Please try again.',

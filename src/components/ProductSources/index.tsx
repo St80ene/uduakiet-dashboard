@@ -99,7 +99,7 @@ export const ProductSources: React.FC = () => {
   // Query
   // ---------------------------------------------------------------------------
   const { data, isLoading, isError, error, isPlaceholderData, refetch } =
-    useQuery<ProductSourcesResponse>({
+    useQuery<ProductSourcesResponse | undefined>({
       queryKey: [
         'product_sources',
         {

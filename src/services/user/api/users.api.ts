@@ -1,5 +1,5 @@
 import type { IApiResponse, IBasePaginationParams } from '@/interfaces';
-import type { IUser } from '@/interfaces/user.interface';
+
 import apiClient from '@/services/api';
 
 export interface CreateUserPayload {
@@ -44,8 +44,11 @@ export const usersService = {
   /**
    * Create a user
    */
-  create: async (payload: CreateUserPayload): Promise<IUser> => {
-    const response = await apiClient.post<IUser>('/users', payload);
+  create: async (payload: CreateUserPayload): Promise<IApiResponse<null>> => {
+    const response = await apiClient.post<IApiResponse<null>>(
+      '/users',
+      payload,
+    );
 
     return response.data;
   },
@@ -56,8 +59,8 @@ export const usersService = {
   update: async (
     id: string,
     payload: FormData,
-  ): Promise<IApiResponse<IUser>> => {
-    const response = await apiClient.patch<IApiResponse<IUser>>(
+  ): Promise<IApiResponse<null>> => {
+    const response = await apiClient.patch<IApiResponse<null>>(
       `/users/${id}`,
       payload,
     );
@@ -71,19 +74,14 @@ export const usersService = {
   changeRole: async (
     id: string,
     payload: ChangeUserRolePayload,
-  ): Promise<IUser> => {
-    const response = await apiClient.patch<IUser>(`/users/${id}/role`, payload);
+  ): Promise<IApiResponse<void>> => {
+    const response = await apiClient.patch<IApiResponse<void>>(
+      `/users/${id}/role`,
+      payload,
+    );
 
     return response.data;
   },
-
-  /**
-   * Delete a user
-   */
-  remove: async (id: string): Promise<void> => {
-    await apiClient.delete(`/users/${id}`);
-  },
 };
 
-export const { getAll, getById, create, update, changeRole, remove } =
-  usersService;
+export const { getAll, getById, create, update, changeRole } = usersService;

@@ -25,8 +25,17 @@ export const notificationsService = {
    */
   getAll: async (
     params: INotificationPaginationParams = {},
-  ): Promise<NotificationsResponse> => {
-    const response = await apiClient.get(NOTIFICATIONS_RESOURCE, {
+  ) => {
+    const response = await apiClient.get<
+      IApiResponse<{
+        notifications: INotification[];
+        meta: {
+          limit: number;
+          nextCursor: string | null;
+          hasNextPage: boolean;
+        };
+      }>
+    >(NOTIFICATIONS_RESOURCE, {
       params: {
         cursor: params.cursor, // Sent only if defined
         limit: params.limit ?? 20,
@@ -41,33 +50,33 @@ export const notificationsService = {
    * Get total unread count for current user
    */
   getUnreadCount: async () => {
-    const response = await apiClient.get(
-      `${NOTIFICATIONS_RESOURCE}/unread-count`,
-    );
+    const response = await apiClient.get<
+      IApiResponse<{ unread_count: number }>
+    >(`${NOTIFICATIONS_RESOURCE}/unread-count`);
 
-    return response.data;
+    return response.data.data;
   },
 
   /**
    * Mark all notifications as read for current user
    */
-  markAllAsRead: async (): Promise<IApiResponse<null>> => {
+  markAllAsRead: async () => {
     const response = await apiClient.patch<IApiResponse<null>>(
       `${NOTIFICATIONS_RESOURCE}/read-all`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 
   /**
    * Mark a single notification as read by ID
    */
-  markOneAsRead: async (id: string): Promise<IApiResponse<INotification>> => {
+  markOneAsRead: async (id: string) => {
     const response = await apiClient.patch<IApiResponse<INotification>>(
       `${NOTIFICATIONS_RESOURCE}/${id}/read`,
     );
 
-    return response.data;
+    return response.data.data;
   },
 };
 

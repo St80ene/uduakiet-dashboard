@@ -11,7 +11,6 @@ import {
   Warehouse,
   Boxes,
   ArrowUpRight,
-  CalendarDays,
   CircleAlert,
   Wallet,
   PackageCheck,
@@ -23,19 +22,16 @@ import EmptyState from './EmptyState';
 import ErrorState from './ErrorState';
 import LoadingState from './LoadingState';
 import { formatMinorCurrency, formatNumber } from '@/common/utils';
-import type {
-  DashboardCardData,
-  DashboardMetrics,
-} from '@/interfaces/dashboard.interface';
 import SectionHeading from './SectionHeading';
+import type {
+  DashboardCard,
+  StockByUnit,
+} from '@/interfaces/dashboard.interface';
 
 // Inventory value and estimated procurement cost are assumed
 // to be returned in minor currency units (e.g. kobo for NGN).
 
-const getCard = (
-  cards: DashboardCardData[] | undefined,
-  id: string,
-): DashboardCardData | undefined => {
+const getCard = (cards: DashboardCard[], id: string) => {
   return cards?.find((card) => card.id === id);
 };
 
@@ -48,10 +44,12 @@ const getCard = (
 // ============================================================
 
 export const Dashboard: React.FC = () => {
-  const { data, isLoading, isError, error } = useQuery<DashboardMetrics>({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ['dashboard_metrics'],
     queryFn: getDashboardMetrics,
   });
+
+  const warehouseCards = data?.warehouse?.cards ?? [];
 
   if (isLoading) {
     return <LoadingState />;
@@ -77,7 +75,7 @@ export const Dashboard: React.FC = () => {
   // INVENTORY METRICS
   // ----------------------------------------------------------
 
-  const inventoryCards = data.inventory?.cards ?? [];
+  const inventoryCards: DashboardCard[] = data.inventory?.cards ?? [];
 
   const products = getCard(inventoryCards, 'products');
   const totalStock = getCard(inventoryCards, 'stock');
@@ -104,8 +102,6 @@ export const Dashboard: React.FC = () => {
   // WAREHOUSE METRICS
   // ----------------------------------------------------------
 
-  const warehouseCards = data.warehouse?.cards ?? [];
-
   const warehouseTotalStock = getCard(warehouseCards, 'total-stock');
 
   const warehouseLowStock = getCard(warehouseCards, 'low-stock');
@@ -114,7 +110,7 @@ export const Dashboard: React.FC = () => {
 
   const inventoryValue = getCard(warehouseCards, 'inventory-value');
 
-  const stockByUnit = data.warehouse?.stock_by_unit ?? [];
+  const stockByUnit: StockByUnit[] = data.warehouse?.stock_by_unit ?? [];
 
   // ----------------------------------------------------------
   // RENDER
@@ -136,18 +132,6 @@ export const Dashboard: React.FC = () => {
             operations.
           </p>
         </div>
-
-        <div className="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-lg px-3 py-2 w-fit">
-          <CalendarDays size={15} className="text-sky-600" />
-
-          <span>
-            {new Intl.DateTimeFormat('en-NG', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-            }).format(new Date())}
-          </span>
-        </div>
       </div>
 
       {/* =====================================================
@@ -164,14 +148,14 @@ export const Dashboard: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <MetricCard
             title={products?.title ?? 'Products'}
-            value={formatNumber(products?.value)}
+            value={formatNumber(Number(products?.value))}
             description="Products available for inventory operations"
             icon={<Package size={19} />}
           />
 
           <MetricCard
             title={totalStock?.title ?? 'Total Stock'}
-            value={formatNumber(totalStock?.value)}
+            value={formatNumber(Number(totalStock?.value))}
             description="Current aggregate stock quantity"
             icon={<Boxes size={19} />}
             iconClassName="text-emerald-600 bg-emerald-50"
@@ -180,7 +164,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={lowStock?.title ?? 'Low Stock'}
-            value={formatNumber(lowStock?.value)}
+            value={formatNumber(Number(lowStock?.value))}
             description={lowStock?.subtitle ?? 'Products below reorder level'}
             icon={<TrendingDown size={19} />}
             iconClassName="text-amber-600 bg-amber-50"
@@ -189,7 +173,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={outOfStock?.title ?? 'Out of Stock'}
-            value={formatNumber(outOfStock?.value)}
+            value={formatNumber(Number(outOfStock?.value))}
             description="Products with no available stock"
             icon={<AlertTriangle size={19} />}
             iconClassName="text-rose-600 bg-rose-50"
@@ -208,8 +192,8 @@ export const Dashboard: React.FC = () => {
                 </h3>
 
                 <p className="text-xs text-amber-700 mt-1">
-                  {formatNumber(lowStock.value)} products are below their
-                  reorder level.
+                  {formatNumber(Number(lowStock.value))} products are below
+                  their reorder level.
                 </p>
               </div>
             </div>
@@ -239,7 +223,7 @@ export const Dashboard: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
           <MetricCard
             title={pendingApproval?.title ?? 'Pending Approval'}
-            value={formatNumber(pendingApproval?.value)}
+            value={formatNumber(Number(pendingApproval?.value))}
             description="Orders awaiting managerial approval"
             icon={<Clock size={19} />}
             iconClassName="text-amber-600 bg-amber-50"
@@ -248,7 +232,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={approvedOrders?.title ?? 'Approved Orders'}
-            value={formatNumber(approvedOrders?.value)}
+            value={formatNumber(Number(approvedOrders?.value))}
             description="Orders approved for procurement"
             icon={<ClipboardCheck size={19} />}
             iconClassName="text-emerald-600 bg-emerald-50"
@@ -257,7 +241,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={sentToSupplier?.title ?? 'Sent to Supplier'}
-            value={formatNumber(sentToSupplier?.value)}
+            value={formatNumber(Number(sentToSupplier?.value))}
             description="Orders dispatched to suppliers"
             icon={<Truck size={19} />}
             iconClassName="text-sky-600 bg-sky-50"
@@ -265,7 +249,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={receivedOrders?.title ?? 'Received'}
-            value={formatNumber(receivedOrders?.value)}
+            value={formatNumber(Number(receivedOrders?.value))}
             description="Purchase orders received"
             icon={<PackageCheck size={19} />}
             iconClassName="text-emerald-600 bg-emerald-50"
@@ -274,7 +258,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={estimatedCost?.title ?? 'Estimated Procurement Cost'}
-            value={formatMinorCurrency(estimatedCost?.value)}
+            value={formatMinorCurrency(Number(estimatedCost?.value))}
             description="Estimated value of procurement"
             icon={<Wallet size={19} />}
             iconClassName="text-violet-600 bg-violet-50"
@@ -291,7 +275,7 @@ export const Dashboard: React.FC = () => {
             </div>
 
             <p className="text-2xl font-bold text-amber-800 mt-3">
-              {formatNumber(pendingApproval?.value)}
+              {formatNumber(Number(pendingApproval?.value))}
             </p>
 
             <p className="text-xs text-amber-700 mt-1">
@@ -307,7 +291,7 @@ export const Dashboard: React.FC = () => {
             </div>
 
             <p className="text-2xl font-bold text-sky-800 mt-3">
-              {formatNumber(sentToSupplier?.value)}
+              {formatNumber(Number(sentToSupplier?.value))}
             </p>
 
             <p className="text-xs text-sky-700 mt-1">
@@ -331,7 +315,7 @@ export const Dashboard: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <MetricCard
             title={warehouseTotalStock?.title ?? 'Total Stock'}
-            value={formatNumber(warehouseTotalStock?.value)}
+            value={formatNumber(Number(warehouseTotalStock?.value))}
             description="Current aggregate stock quantity"
             icon={<Boxes size={19} />}
             iconClassName="text-emerald-600 bg-emerald-50"
@@ -340,7 +324,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={warehouseLowStock?.title ?? 'Low Stock'}
-            value={formatNumber(warehouseLowStock?.value)}
+            value={formatNumber(Number(warehouseLowStock?.value))}
             description="Stock balances below reorder level"
             icon={<TrendingDown size={19} />}
             iconClassName="text-amber-600 bg-amber-50"
@@ -349,7 +333,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={warehouseOutOfStock?.title ?? 'Out of Stock'}
-            value={formatNumber(warehouseOutOfStock?.value)}
+            value={formatNumber(Number(warehouseOutOfStock?.value))}
             description="Stock balances with zero quantity"
             icon={<AlertTriangle size={19} />}
             iconClassName="text-rose-600 bg-rose-50"
@@ -358,7 +342,7 @@ export const Dashboard: React.FC = () => {
 
           <MetricCard
             title={inventoryValue?.title ?? 'Inventory Value'}
-            value={formatMinorCurrency(inventoryValue?.value)}
+            value={formatMinorCurrency(Number(inventoryValue?.value))}
             description="Current value of available inventory"
             icon={<Wallet size={19} />}
             iconClassName="text-violet-600 bg-violet-50"
@@ -382,7 +366,7 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
 
-          {stockByUnit.length > 0 ? (
+          {stockByUnit?.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {stockByUnit.map((item) => (
                 <div

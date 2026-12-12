@@ -50,10 +50,6 @@ export interface IPurchaseOrder {
   created_by: IUser | null;
 }
 
-export interface ICreatePurchaseOrderFormData {
-  items: CreatePoItemDto[];
-}
-
-export interface IUpdatePurchaseOrderFormData {
+export interface PurchaseOrderFormData {
   items: CreatePoItemDto[];
 }

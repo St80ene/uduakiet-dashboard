@@ -42,7 +42,7 @@ export const StocksPage = () => {
 
   // Fetch stocks query
   const { data, isLoading, isError, error, isPlaceholderData, refetch } =
-    useQuery<StocksResponse>({
+    useQuery<StocksResponse | undefined>({
       queryKey: [
         'stocks',
         {
