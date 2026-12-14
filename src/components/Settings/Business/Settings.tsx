@@ -138,7 +138,7 @@ export const Settings: FC = () => {
         });
       }
     } catch (err) {
-      console.log('Error saving business settings:', err);
+      console.error('Error saving business settings:', err);
       setIsSaving(false);
       setToast({
         message: 'Failed to save business settings. Please try again.',

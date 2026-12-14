@@ -10,7 +10,7 @@ import unusedImports from 'eslint-plugin-unused-imports';
 export default defineConfig([
   globalIgnores(['dist']),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ['**/*.{js,jsx,ts,tsx}'],
     plugins: {
       'unused-imports': unusedImports,
     },
