@@ -16,6 +16,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import SplashScreen from '@/common/SplashScreen';
 import ProductExperience from './ProductExperience';
+import { getDefaultRoute } from '@/services/auth/utils/getDefaultRoute';
 
 const pageVariants = {
   hidden: { opacity: 0 },
@@ -48,7 +49,7 @@ const itemVariants = {
 export default function Login() {
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { login, isAuthenticated, isLoading, user } = useAuth();
 
   // For testing purposes, you can use the following credentials to log in:
   /**
@@ -58,7 +59,7 @@ export default function Login() {
    * cashier.ohs@uduakiet.com,
    * Test@123!#
    */
-  const [email, setEmail] = useState('superadmin.eks@uduakiet.com');
+  const [email, setEmail] = useState('manager.ohs@uduakiet.com');
   const [password, setPassword] = useState('Test@123!#');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,7 +90,9 @@ export default function Login() {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
+    const default_route = getDefaultRoute(user);
+
+    return <Navigate to={default_route} replace />;
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -99,8 +102,9 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
-      await login(email, password);
-      navigate('/dashboard', { replace: true });
+      const { role } = await login(email, password);
+      const default_route = getDefaultRoute({ role });
+      navigate(default_route, { replace: true });
     } catch (error) {
       setError(
         error instanceof Error ? error.message : 'Invalid email or password',
