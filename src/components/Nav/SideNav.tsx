@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Megaphone, Plus, Search } from 'lucide-react';
 
@@ -48,11 +48,6 @@ export const SideNav: React.FC = () => {
 
   // Announcement publishing currently has no dedicated permission.
   const canPublishNotice = currentRole === UserRole.SUPER_ADMIN;
-
-  useEffect(() => {
-    console.log('Visible Sections:', visibleSections);
-    console.log('userPermissions:', userPermissions);
-  }, [userPermissions, visibleSections]);
 
   return (
     <aside
